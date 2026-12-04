@@ -10,7 +10,7 @@
             margin: 0;
             padding: 0;
             background-color: #f8f9fa;
-            font-family: 'Roboto', Arial, sans-serif;
+            font-family: Arial, sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -64,7 +64,7 @@
     <div id="setup-container">
         <h1>Workspace Engine</h1>
         <p style="color: #5f6368; font-size: 14px; margin-bottom: 25px;">
-            Select a localized environment file (.sfc, .smc, .zip) to initialize the workspace player.
+            Select a local file (.sfc, .smc, .zip) to initialize the player.
         </p>
         <label class="file-input-label" for="rom-file">
             Load Local File
@@ -86,29 +86,37 @@
             }
         }, true);
 
-        // 2. Local File Loading Mechanics
+        // 2. Self-Hosted Engine Mechanics (Configured for your root-level files)
         document.getElementById('rom-file').addEventListener('change', function(event) {
             const file = event.target.files[0];
             if (!file) return;
 
-            // Create a local Object URL for fast, memory-efficient loading
             const romObjectUrl = URL.createObjectURL(file);
             
-            // Hide setup UI and expose emulator container
             document.getElementById('setup-container').classList.add('hidden');
             document.getElementById('emulator-inside').style.display = 'block';
             
-            // Initialize EmulatorJS variables globally
+            // Configure EmulatorJS for root-level files
             window.EJS_player = '#game';
             window.EJS_core = 'snes';
             window.EJS_gameUrl = romObjectUrl;
-            window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+            window.EJS_pathtodata = './';
+            window.EJS_DEBUG_XX = true; // Uses your unminified emulator.js instead of emulator.min.js
             
-            // Load the EmulatorJS engine
+            // Override internal paths so loader.js finds your root-level scripts and JSONs
+            window.EJS_paths = {
+                'emulator.js': './emulator.js',
+                'GameManager.js': './GameManager.js',
+                'gamepad.js': './gamepad.js',
+                'emulator.css': './emulator.css',
+                'version.json': './version.json',
+                'retroarch.json': './retroarch.json'
+            };
+
             const script = document.createElement('script');
-            script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+            script.src = './loader.js';
             script.onerror = function() {
-                alert('Failed to load engine scripts. Check your network connection or host this file over HTTP/HTTPS instead of opening it directly as a local file.');
+                alert('Failed to load loader.js from the root directory.');
             };
             document.body.appendChild(script);
         });
