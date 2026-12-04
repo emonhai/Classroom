@@ -25,7 +25,8 @@
             border-radius: 8px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
             max-width: 400px;
-            width: 100%;
+            width: 90%;
+            box-sizing: border-box;
         }
         h1 {
             font-size: 24px;
@@ -76,13 +77,14 @@
     </div>
 
     <script>
-        // 1. Emergency Panic Switch Logic
-        // Pressing the tilde key (~) immediately replaces the window destination
-        document.addEventListener('keydown', function(event) {
-            if (event.key === '~') {
+        // 1. Emergency Panic Switch Logic (Capture-phase + Chromebook backtick/tilde support)
+        window.addEventListener('keydown', function(event) {
+            if (event.key === '~' || event.key === '`' || event.code === 'Backquote') {
+                event.preventDefault();
+                event.stopPropagation();
                 window.location.replace('https://classroom.google.com');
             }
-        });
+        }, true);
 
         // 2. Local File Loading Mechanics
         document.getElementById('rom-file').addEventListener('change', function(event) {
@@ -98,14 +100,16 @@
             
             // Initialize EmulatorJS variables globally
             window.EJS_player = '#game';
-            window.EJS_core = 'snes'; // Targets the Super Nintendo core engine
-            window.EJS_gameUrl = romObjectUrl; // Passes the object URL
-            
-            // Fetch the CDN deployment scripts for the structural engine
+            window.EJS_core = 'snes';
+            window.EJS_gameUrl = romObjectUrl;
             window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
             
+            // Load the EmulatorJS engine
             const script = document.createElement('script');
             script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+            script.onerror = function() {
+                alert('Failed to load engine scripts. Check your network connection or host this file over HTTP/HTTPS instead of opening it directly as a local file.');
+            };
             document.body.appendChild(script);
         });
     </script>
